@@ -1,7 +1,8 @@
 import allure
 import pytest
 
-from helpers import build_order_payload, create_order
+from generators import generate_order_payload
+from helpers import create_order
 
 
 @allure.feature("Заказы")
@@ -10,19 +11,18 @@ class TestCreateOrder:
 
     @allure.title("Заказ можно создать с разными вариантами цвета")
     @pytest.mark.parametrize(
-        "colors",
+        "extra_fields",
         [
-            pytest.param(["BLACK"], id="black"),
-            pytest.param(["GREY"], id="grey"),
-            pytest.param(["BLACK", "GREY"], id="black_and_grey"),
-            pytest.param(None, id="without_color"),
+            pytest.param({"color": ["BLACK"]}, id="black"),
+            pytest.param({"color": ["GREY"]}, id="grey"),
+            pytest.param({"color": ["BLACK", "GREY"]}, id="black_and_grey"),
+            pytest.param({}, id="without_color"),
         ],
     )
-    def test_create_order_with_colors(self, created_orders, colors):
-        payload = build_order_payload(colors)
+    def test_create_order_with_colors(self, created_orders, extra_fields):
+        payload = generate_order_payload(extra_fields)
 
-        with allure.step("Отправляем запрос на создание заказа"):
-            response = create_order(payload)
+        response = create_order(payload)
 
         with allure.step("Проверяем код ответа и что в теле есть track"):
             assert response.status_code == 201

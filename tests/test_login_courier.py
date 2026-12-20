@@ -1,7 +1,8 @@
 import allure
 
 from data import COURIER_DATA_LENGTH, ErrorMessages
-from helpers import generate_random_string, login_courier
+from generators import generate_random_string
+from helpers import login_courier
 
 
 @allure.feature("Курьеры")
@@ -10,8 +11,7 @@ class TestLoginCourier:
 
     @allure.title("Курьер может авторизоваться")
     def test_login_courier_success(self, courier):
-        with allure.step("Отправляем запрос на авторизацию курьера"):
-            response = login_courier({"login": courier["login"], "password": courier["password"]})
+        response = login_courier({"login": courier["login"], "password": courier["password"]})
 
         with allure.step("Проверяем код ответа и что в теле вернулся id"):
             assert response.status_code == 200
@@ -21,8 +21,7 @@ class TestLoginCourier:
     def test_login_courier_without_login_returns_error(self):
         payload = {"password": generate_random_string(COURIER_DATA_LENGTH)}
 
-        with allure.step("Отправляем запрос на авторизацию без логина"):
-            response = login_courier(payload)
+        response = login_courier(payload)
 
         with allure.step("Проверяем код и тело ответа"):
             assert response.status_code == 400
@@ -30,11 +29,7 @@ class TestLoginCourier:
 
     @allure.title("Авторизация с пустым паролем возвращает ошибку")
     def test_login_courier_with_empty_password_returns_error(self, courier):
-        # Если не передать поле password совсем, стенд не отвечает 400,
-        # а уходит в таймаут и возвращает 504 Service unavailable.
-        # Поэтому обязательность пароля проверяем пустым значением.
-        with allure.step("Отправляем запрос на авторизацию с пустым паролем"):
-            response = login_courier({"login": courier["login"], "password": ""})
+        response = login_courier({"login": courier["login"], "password": ""})
 
         with allure.step("Проверяем код и тело ответа"):
             assert response.status_code == 400
@@ -47,8 +42,7 @@ class TestLoginCourier:
             "password": generate_random_string(COURIER_DATA_LENGTH),
         }
 
-        with allure.step("Отправляем запрос на авторизацию с неверным паролем"):
-            response = login_courier(payload)
+        response = login_courier(payload)
 
         with allure.step("Проверяем код и тело ответа"):
             assert response.status_code == 404
@@ -61,8 +55,7 @@ class TestLoginCourier:
             "password": generate_random_string(COURIER_DATA_LENGTH),
         }
 
-        with allure.step("Отправляем запрос на авторизацию под несуществующим пользователем"):
-            response = login_courier(payload)
+        response = login_courier(payload)
 
         with allure.step("Проверяем код и тело ответа"):
             assert response.status_code == 404

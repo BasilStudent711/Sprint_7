@@ -1,15 +1,8 @@
-"""Фикстуры: создание тестовых данных перед тестом и их удаление после него."""
-
 import pytest
 
-from helpers import (
-    cancel_order,
-    create_courier,
-    delete_courier,
-    delete_courier_by_credentials,
-    generate_courier_payload,
-    get_courier_id,
-)
+from generators import generate_courier_payload
+from helpers import cancel_order, create_courier, delete_courier
+from logic import delete_courier_by_credentials, get_courier_id
 
 
 @pytest.fixture
